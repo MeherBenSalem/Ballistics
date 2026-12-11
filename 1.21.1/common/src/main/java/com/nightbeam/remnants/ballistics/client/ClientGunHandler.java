@@ -10,6 +10,7 @@ import com.nightbeam.remnants.ballistics.combat.ReloadPhase;
 import com.nightbeam.remnants.ballistics.combat.ServerWeaponHandler;
 import com.nightbeam.remnants.ballistics.config.ClientConfig;
 import com.nightbeam.remnants.ballistics.config.ServerConfig;
+import com.nightbeam.remnants.ballistics.core.CameraMotion;
 import com.nightbeam.remnants.ballistics.core.RecoilModel;
 import com.nightbeam.remnants.ballistics.core.ReloadMath;
 import com.nightbeam.remnants.ballistics.core.ShotRandom;
@@ -46,6 +47,8 @@ public final class ClientGunHandler {
     private static final ClientWeaponState S = ClientWeaponState.INSTANCE;
     private static long lastFrameNanos;
     private static float shake;
+    /** Smooth camera movement for firing and reloading (purely visual). */
+    private static final CameraMotion CAMERA = new CameraMotion();
 
     private ClientGunHandler() {}
 
@@ -123,6 +126,7 @@ public final class ClientGunHandler {
         if (S.aiming) setAiming(player, false);
         if (S.chargeStartTick >= 0) sendAction(WeaponActionPayload.Action.CHARGE, false);
         S.resetWeapon();
+        CAMERA.onReloadPhase(ReloadPhase.CANCEL, 0f, false);
         S.slot = player.getInventory().selected;
         S.item = stack.getItem();
         S.equipReadyTick = now + com.nightbeam.remnants.ballistics.combat.ShooterState.EQUIP_TICKS;
@@ -208,6 +212,7 @@ public final class ClientGunHandler {
         if (S.reloadPhase != null) {
             if (def.reloadType() == ReloadType.SINGLE && ammo > 0) {
                 S.reloadPhase = null;
+                CAMERA.onReloadPhase(ReloadPhase.CANCEL, 0f, false);
                 S.action.stop();
             } else {
                 return false;
@@ -250,6 +255,7 @@ public final class ClientGunHandler {
         S.recoveryPitch += kick.pitch() * stats.get(Stat.RECOIL_RECOVERY);
         S.kickVelocity += stats.get(Stat.KICK) * (1f - 0.4f * ads) * 9f;
         shake = Math.min(1.5f, shake + stats.get(Stat.RECOIL_VERTICAL) * 0.15f);
+        CAMERA.onShot(stats.get(Stat.KICK), ads);
         S.lastShotTick = now;
         S.lastShotNanos = System.nanoTime();
 
@@ -286,9 +292,11 @@ public final class ClientGunHandler {
             S.reloadPhase = ReloadPhase.MAGAZINE;
             int ticks = stats.getInt(empty ? Stat.EMPTY_RELOAD_TIME : Stat.RELOAD_TIME);
             playClip(S.action, visuals.animations(), empty ? "reload_empty" : "reload", "reload", ticks / 20f);
+            CAMERA.onReloadPhase(ReloadPhase.MAGAZINE, ticks / 20f, empty);
         } else {
             S.reloadPhase = ReloadPhase.START;
             playClip(S.action, visuals.animations(), "reload_start", "reload", stats.getInt(Stat.EMPTY_RELOAD_TIME) / 2 / 20f);
+            CAMERA.onReloadPhase(ReloadPhase.START, stats.getInt(Stat.EMPTY_RELOAD_TIME) / 2 / 20f, empty);
         }
         S.reloadPredicted = true;
         sendAction(WeaponActionPayload.Action.RELOAD, false);
@@ -299,6 +307,7 @@ public final class ClientGunHandler {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || !(player.getMainHandItem().getItem() instanceof GunItem gun)) {
             S.reloadPhase = null;
+            CAMERA.onReloadPhase(ReloadPhase.CANCEL, 0f, false);
             return;
         }
         ResourceLocation set = GunVisualsLoader.INSTANCE.get(gun.definition()).animations();
@@ -308,6 +317,7 @@ public final class ClientGunHandler {
                 if (!S.reloadPredicted || S.reloadPhase == null) {
                     if (phase == ReloadPhase.MAGAZINE) playClip(S.action, set, empty ? "reload_empty" : "reload", "reload", seconds);
                     else playClip(S.action, set, "reload_start", "reload", seconds);
+                    CAMERA.onReloadPhase(phase, seconds, empty);
                 }
                 S.reloadPhase = phase;
                 S.reloadPredicted = false;
@@ -315,18 +325,22 @@ public final class ClientGunHandler {
             case INSERT -> {
                 S.reloadPhase = phase;
                 playClip(S.action, set, "reload_insert", "reload", seconds);
+                CAMERA.onReloadPhase(phase, seconds, empty);
             }
             case END -> {
                 S.reloadPhase = phase;
                 playClip(S.action, set, "reload_end", "reload", seconds);
+                CAMERA.onReloadPhase(phase, seconds, empty);
             }
             case DONE -> {
                 S.reloadPhase = null;
+                CAMERA.onReloadPhase(phase, 0f, empty);
                 S.reloadPredicted = false;
                 if (S.action.isHolding()) S.action.stop();
             }
             case CANCEL -> {
                 S.reloadPhase = null;
+                CAMERA.onReloadPhase(phase, 0f, empty);
                 S.reloadPredicted = false;
                 if (!S.action.isPlaying("equip")) S.action.stop();
             }
@@ -423,6 +437,7 @@ public final class ClientGunHandler {
         S.kickVelocity += (-stiffness * S.kick - damping * S.kickVelocity) * dt;
         S.kick += S.kickVelocity * dt;
         shake = Math.max(0f, shake - dt * 4f);
+        CAMERA.step(dt);
     }
 
     /** Aim-down-sights zoom: the FOV modifier vanilla computed for {@code player}, scaled by the weapon's zoom. */
@@ -450,18 +465,20 @@ public final class ClientGunHandler {
         return Math.max(-1.0 / 3.0, scaled);
     }
 
-    /** Recoil camera shake to add to the camera roll this frame, in degrees. */
+    /** Recoil camera shake plus the firing and reloading camera movement, added to the camera roll this frame, in degrees. */
     public static float shakeRoll() {
-        if (shake <= 0f) return 0f;
+        float motion = CAMERA.roll((float) ClientConfig.get(ClientConfig.CAMERA_MOTION));
+        if (shake <= 0f) return motion;
         float amount = shake * (float) ClientConfig.get(ClientConfig.CAMERA_SHAKE) * 0.35f;
-        return (float) Math.sin(System.nanoTime() / 1.0E9 * 61.0) * amount;
+        return (float) Math.sin(System.nanoTime() / 1.0E9 * 61.0) * amount + motion;
     }
 
-    /** Recoil camera shake to add to the camera pitch this frame, in degrees. */
+    /** Recoil camera shake plus the firing and reloading camera movement, added to the camera pitch this frame, in degrees. */
     public static float shakePitch() {
-        if (shake <= 0f) return 0f;
+        float motion = CAMERA.pitch((float) ClientConfig.get(ClientConfig.CAMERA_MOTION));
+        if (shake <= 0f) return motion;
         float amount = shake * (float) ClientConfig.get(ClientConfig.CAMERA_SHAKE) * 0.35f;
-        return (float) Math.sin(System.nanoTime() / 1.0E9 * 47.0 + 1.3) * amount * 0.5f;
+        return (float) Math.sin(System.nanoTime() / 1.0E9 * 47.0 + 1.3) * amount * 0.5f + motion;
     }
 
     /** Our HUD draws its own spread-aware crosshair (and hides it while aiming down sights). */
@@ -474,6 +491,7 @@ public final class ClientGunHandler {
     /** Leaving a world or server. */
     public static void onLogout() {
         S.resetAll();
+        CAMERA.reset();
         RemoteWeaponStates.clear();
         ClientEffects.clear();
     }

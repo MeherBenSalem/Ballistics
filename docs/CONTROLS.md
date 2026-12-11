@@ -24,6 +24,7 @@ While holding a weapon, the Attack and Use keys do not break blocks or use items
 | --- | --- |
 | `visuals.flashBrightness` | Dims muzzle flashes (photosensitivity) |
 | `visuals.cameraShake` | Scales or removes firing camera shake (recoil itself is unchanged) |
+| `visuals.cameraMotion` | Scales or removes the camera nod when firing and the dip and tilt while reloading (motion sickness) |
 | `visuals.weaponBob`, `visuals.weaponSway` | Reduce viewmodel motion |
 | `hud.highContrast` | Outlines HUD text and the crosshair |
 | `hud.scale`, `hud.opacity`, `hud.anchor` | Resize, fade or move the ammo panel |

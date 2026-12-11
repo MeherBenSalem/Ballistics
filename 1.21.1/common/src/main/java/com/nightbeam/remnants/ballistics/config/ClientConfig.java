@@ -29,6 +29,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.DoubleValue WEAPON_BOB;
     public static final ModConfigSpec.DoubleValue WEAPON_SWAY;
     public static final ModConfigSpec.DoubleValue CAMERA_SHAKE;
+    public static final ModConfigSpec.DoubleValue CAMERA_MOTION;
     public static final ModConfigSpec.BooleanValue MUZZLE_FLASH;
     public static final ModConfigSpec.DoubleValue FLASH_BRIGHTNESS;
     public static final ModConfigSpec.BooleanValue TRACERS;
@@ -69,6 +70,7 @@ public final class ClientConfig {
         WEAPON_BOB = b.defineInRange("weaponBob", 1.0, 0.0, 2.0);
         WEAPON_SWAY = b.defineInRange("weaponSway", 1.0, 0.0, 2.0);
         CAMERA_SHAKE = b.comment("Camera shake from firing (0 disables; does not change recoil itself)").defineInRange("cameraShake", 1.0, 0.0, 2.0);
+        CAMERA_MOTION = b.comment("Smooth camera movement when firing and reloading: a short nod per shot and a dip and tilt while reloading (0 disables; purely visual, never moves your aim)").defineInRange("cameraMotion", 1.0, 0.0, 2.0);
         MUZZLE_FLASH = b.define("muzzleFlash", true);
         FLASH_BRIGHTNESS = b.comment("Muzzle flash brightness (lower for photosensitivity)").defineInRange("flashBrightness", 1.0, 0.0, 1.0);
         TRACERS = b.define("tracers", true);

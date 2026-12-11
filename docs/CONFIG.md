@@ -41,6 +41,7 @@ Generated from the config specs by `python3 tools/docs_gen.py`. Edit the files i
 | `weaponBob` | `1.0` | 0.0 to 2.0 | - |
 | `weaponSway` | `1.0` | 0.0 to 2.0 | - |
 | `cameraShake` | `1.0` | 0.0 to 2.0 | Camera shake from firing (0 disables; does not change recoil itself) |
+| `cameraMotion` | `1.0` | 0.0 to 2.0 | Smooth camera movement when firing and reloading: a short nod per shot and a dip and tilt while reloading (0 disables; purely visual, never moves your aim) |
 | `muzzleFlash` | `true` | true / false | - |
 | `flashBrightness` | `1.0` | 0.0 to 1.0 | Muzzle flash brightness (lower for photosensitivity) |
 | `tracers` | `true` | true / false | - |
