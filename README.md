@@ -42,7 +42,7 @@ These are the only supported targets (the NightBeam convention): 8 jars per rele
 | 26.2 | NeoForge 26.2.0.93+ | Loader 0.19.5+, Fabric API, Forge Config API Port 26.2.1+ |
 | 26.3 | NeoForge 26.3.0.99+ | Loader 0.19.5+, Fabric API, Forge Config API Port 26.3.1+ |
 
-Jar names are `remnants_ballistics-<loader>-<minecraft>-<version>.jar`; match both the Minecraft version and the loader. Each version folder is an independent Gradle project with `common`, `fabric` and `neoforge` subprojects (`forge` instead of `neoforge` on 1.20.1), like the other NightBeam mods: gameplay, rendering, assets and data live in `common`, and each loader project only adds its entry points, registration, networking and event hooks. The release version is `0.6.0` (`version=` in each workspace's `gradle.properties`; `./gradlew syncVersion -PmodVersion=x.y.z` sets all of them). See [the release notes](patchnotes/0.6.0.md).
+Jar names are `remnants_ballistics-<loader>-<minecraft>-<version>.jar`; match both the Minecraft version and the loader. Each version folder is an independent Gradle project with `common`, `fabric` and `neoforge` subprojects (`forge` instead of `neoforge` on 1.20.1), like the other NightBeam mods: gameplay, rendering, assets and data live in `common`, and each loader project only adds its entry points, registration, networking and event hooks. The release version is `0.7.0` (`version=` in each workspace's `gradle.properties`; `./gradlew syncVersion -PmodVersion=x.y.z` sets all of them). See [the release notes](patchnotes/0.7.0.md).
 
 ## Requirements
 

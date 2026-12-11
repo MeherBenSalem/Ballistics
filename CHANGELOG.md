@@ -2,7 +2,9 @@
 
 Full release notes live in [`patchnotes/`](patchnotes/README.md).
 
-## Unreleased
+## 0.7.0 — Camera Movement
+
+See [patchnotes/0.7.0.md](patchnotes/0.7.0.md).
 
 - Smoother camera when firing and reloading: each shot gives a short upward nod and tilt that springs back (stronger for heavy weapons, softer while aiming), and reloads dip and tilt the view towards the weapon with small nudges when the magazine seats or a round goes in, easing back when the reload ends or is cancelled. Purely visual: it never moves your aim. Set `visuals.cameraMotion` in the client config to scale it from 0 (off) to 2.
 
