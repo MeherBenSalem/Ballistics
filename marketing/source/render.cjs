@@ -171,7 +171,7 @@ const assets = {
       'Pistols, a revolver, SMGs, assault rifles, shotguns, snipers, LMGs and two experimental prototypes',
       'Semi, burst and full-auto with per-weapon recoil, spread, falloff and bullet drop',
       'Tactical and empty reloads, single-round loading, pump and bolt cycling',
-      'Hand-built voxel models with up to 118 elements each',
+      'Detailed voxel models with worn edges and engraved markings',
     ],
     copyWidth: 520,
     art: `<div style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:12px;height:100%">${lineup}</div>`,
