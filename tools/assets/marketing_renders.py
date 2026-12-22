@@ -23,7 +23,7 @@ import guns as gun_defs  # noqa: E402
 from preview_viewmodel import ARM_LENGTH, ARM_SCALE, LEFT_SHOULDER, RIGHT_SHOULDER, apply, rotation_to, viewmodel_matrix  # noqa: E402
 from raster import Camera, Quad, Renderer, box_quads, model_quads, rotation_matrix  # noqa: E402
 from render_hero import hero  # noqa: E402
-from voxel import build_texture, skin_texture  # noqa: E402
+from finish import build_texture, skin_texture  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SRC = os.path.join(ROOT, "marketing", "source", "renders")

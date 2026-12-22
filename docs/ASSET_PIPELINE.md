@@ -3,7 +3,7 @@
 Every asset in the mod is generated from source in [`tools/assets`](../tools/assets): models, textures, icons, animations, sounds, GUIs, particles, translations, recipes, loot and tags. Nothing is hand-edited in `1.21.1/common/src/main/resources` (shared by the Fabric and NeoForge builds), and nothing is copied from Minecraft or other mods. `generate.py` ends by running `port_resources.py`, which mirrors the result into `26.2/` and `26.3/` and rewrites what changed format there (item model definitions, recipe ingredients, advancements, loot conditions and modifiers, renamed vanilla ids, the key-mapping category label, the pack format), and back-ports it to `1.20.1/` (plural data folders, Forge recipe and loot-table-id conditions, recipe results, advancement icons and item predicates, the pre-1.21 common ingot tags, vanilla ids 1.20.1 does not have, the GameTest structure's data version, the pack format); CI re-runs it and fails if the committed 1.20.1 or 26.x files differ.
 
 ```
-python3 tools/assets/generate.py            # everything (about 30 s)
+python3 tools/assets/generate.py            # everything (about a minute)
 python3 tools/assets/generate.py --no-sound # skip audio synthesis
 ELEVENLABS_API_KEY=... python3 tools/assets/sfx_eleven.py  # firearm and handling sounds not yet recorded
 python3 tools/assets/check_assets.py --manifest docs/ASSET_MANIFEST.md
@@ -18,8 +18,9 @@ Requirements: Python 3.10+, `numpy`, `Pillow`, and `ffmpeg` built with `libvorbi
 
 | File | Produces |
 | --- | --- |
-| `voxel.py` | Voxel model description; per-face texture painting at 2 texels per pixel (machined edges, stippling, ribs, M-LOK and vent slots, wood grain, brass, glass, glow, see-through lenses, roll-marks); skin recolouring; Java/Blockbench model JSON export |
-| `kit.py` | Reusable weapon components: octagonal tubes and crowns, picatinny and bottom rails, serrations, screws, trigger guards, triggers, raked pistol grips, selectors, flip-up and notch sights, curved magazines, butt pads, sling loops |
+| `voxel.py` | Voxel model description and Java/Blockbench model JSON export; the 2 texels per pixel painter used for blocks and item icons |
+| `finish.py` | The weapon and attachment painter, 4 texels per pixel. It works in model space: contact shadows from neighbouring geometry, worn lines on edges that are really exposed, hidden faces left out, overlapping coplanar faces pulled apart so they never flicker, engraved names, shared texels for identical faces, and skins whose patterns run across the whole weapon |
+| `kit.py` | Reusable weapon components: bevelled boxes, 8- and 16-sided tubes, crowns, ports, lenses, knobs and pins, picatinny and bottom rails, trigger guards, triggers, raked pistol grips, selectors, flip-up and notch sights, curved magazines, butt pads, sling sockets |
 | `guns.py` | The 16 weapons, one function each, plus their presentation data (`gun_visuals`: grip pivot, hip and ADS placement, sight point, muzzle, ejection port, support-hand anchor, attachment mounts, bone pivots, sprint pose, shell type, flash size) |
 | `attachments.py` | The 23 attachment models, built around the mount point (8, 8, 8) |
 | `items.py`, `blocks.py` | Ammunition, materials and kits; the Gunsmith Workbench and Ammunition Press block models |

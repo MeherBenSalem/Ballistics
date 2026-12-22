@@ -2,6 +2,17 @@
 
 Full release notes live in [`patchnotes/`](patchnotes/README.md).
 
+## 0.8.0 — Better Gun Models
+
+See [patchnotes/0.8.0.md](patchnotes/0.8.0.md).
+
+- All 16 weapons are remodelled, with bevelled receivers, round barrels and scopes, slimmer trigger guards, shaped grips and open stocks in place of plain boxes. The textures are twice as sharp, with brushed steel, worn edges, contact shadows and engraved names.
+- The 18 functional attachments and the five finishes are redone to match, and weapon icons are drawn at 64×64 instead of 32×32.
+- The Warden .357's hammer no longer covers its sights while aiming.
+- Weapon stats, item ids, aim points, scopes, muzzle flash positions and animations are unchanged.
+- The `cameraMotion` option has its name on the in-game config screen.
+- Requires Fabric Loader 0.20.1+, or NeoForge 21.1.268+ on Minecraft 1.21.1.
+
 ## 0.7.0 — Camera Movement
 
 See [patchnotes/0.7.0.md](patchnotes/0.7.0.md).

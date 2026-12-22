@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 
 from raster import Camera, Renderer, model_quads  # noqa: E402
-from voxel import build_texture  # noqa: E402
+from finish import build_texture  # noqa: E402
 
 
 def hero(model, texture, uvs, size=(1600, 900), yaw=118.0, pitch=16.0, distance=None, fov=26.0, background=(0, 0, 0, 0),

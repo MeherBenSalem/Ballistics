@@ -104,7 +104,7 @@ Each phase is sent to the reloading player and to observers (`ReloadEventPayload
   - Attachments are separate models placed on per-weapon mount points (`gun_visuals/<weapon>.json`).
   - Fitting an optic, stock or muzzle device hides the built-in sights, stock or muzzle.
   - Skins swap the weapon's texture for a recoloured variant with the same UV layout.
-- **Third person, ground and item frames** (`GunItemRenderer`, a block-entity-without-level renderer): draws the 3D model with the item model's display transforms. Inventories show the 32×32 icon model.
+- **Third person, ground and item frames** (`GunItemRenderer`, a block-entity-without-level renderer): draws the 3D model with the item model's display transforms. Inventories show the icon model (64×64 for weapons, 32×32 for other items).
 - **Animation:** Bedrock/Blockbench animation JSON per weapon (`animations/gun/<weapon>.json`), with keyframes, Catmull-Rom easing and sound cues. Three layers are blended: idle, action and fire.
 - **HUD** (`WeaponHud`): ammo and reserve, fire mode, reload or charge progress, durability, a spread-aware crosshair, hit markers, the scope overlay and reflex reticles.
 

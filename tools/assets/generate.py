@@ -14,6 +14,7 @@ import math
 import os
 import shutil
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -26,11 +27,12 @@ import art  # noqa: E402
 import attachments as att_defs  # noqa: E402
 import blocks as block_defs  # noqa: E402
 import data_gen  # noqa: E402
+import finish  # noqa: E402
 import guns as gun_defs  # noqa: E402
 import items as item_defs  # noqa: E402
 import lang  # noqa: E402
 from raster import Camera, Renderer, add_outline, model_quads, rotation_matrix  # noqa: E402
-from voxel import SKINS, build_texture, full_model_json, part_model_json, skin_texture  # noqa: E402
+from voxel import build_texture, full_model_json, part_model_json  # noqa: E402
 
 NS = "remnants_ballistics"
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -51,6 +53,16 @@ def write_json(path, obj):
         f.write("\n")
 
 
+def write_model(path, model):
+    """Model JSON with one element per line: the weapon parts have hundreds of elements."""
+    head = {k: v for k, v in model.items() if k != "elements"}
+    text = json.dumps(head, indent=2, ensure_ascii=False)
+    lines = ",\n".join("    " + json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in model["elements"])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text[:-2] + ',\n  "elements": [' + ("\n" + lines + "\n  " if lines else "") + "]\n}\n")
+
+
 def save_png(img, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.save(path, optimize=True)
@@ -64,7 +76,7 @@ def seed_of(name):
 # Icons
 # ------------------------------------------------------------------------------------------------------------------
 
-def render_icon(model, tex, uvs, size=32, yaw=90.0, pitch=0.0, margin=1, fill=1.0, ss=4):
+def render_icon(model, tex, uvs, size=32, yaw=90.0, pitch=0.0, margin=1, fill=1.0, ss=4, gain=1.0):
     """Orthographic, game-shaded icon fitted to size x size with a 1px dark outline.
 
     Rendered at ss x resolution and reduced by coverage (a pixel is kept when a quarter of its samples are covered,
@@ -93,7 +105,7 @@ def render_icon(model, tex, uvs, size=32, yaw=90.0, pitch=0.0, margin=1, fill=1.
     rgb_sum = (hi[..., :3] * covered[..., None]).sum(axis=(1, 3))
     out = np.zeros((size, size, 4), dtype=np.uint8)
     keep = count >= max(1, ss * ss // 4)
-    out[keep, :3] = (rgb_sum[keep] / count[keep][:, None]).round().astype(np.uint8)
+    out[keep, :3] = np.minimum(rgb_sum[keep] / count[keep][:, None] * gain, 255).round().astype(np.uint8)
     out[keep, 3] = 255
     return add_outline(Image.fromarray(out, "RGBA"), darken=0.38)
 
@@ -137,39 +149,48 @@ def gun_display(g):
 # Generators
 # ------------------------------------------------------------------------------------------------------------------
 
+def _paint_weapon(index):
+    """Builds and paints one weapon (worker process)."""
+    g = gun_defs.ALL[index]()
+    tex, data, uvs = finish.build_texture(g.model, seed=seed_of(g.name))
+    skins = {skin: finish.skin_texture(tex, data, skin, seed_of(g.name + skin)) for skin in finish.SKINS}
+    return g, tex, uvs, skins
+
+
 def gen_weapons(report):
     names = []
-    for fn in gun_defs.ALL:
-        g = fn()
+    with ProcessPoolExecutor() as pool:
+        painted = list(pool.map(_paint_weapon, range(len(gun_defs.ALL))))
+    for g, tex, uvs, skins in painted:
         name = g.name
         names.append(name)
-        tex, mats, uvs = build_texture(g.model, seed=seed_of(name))
-        size = tex.width
+        size = tex.size
         tex_id = f"{NS}:item/gun/{name}"
         save_png(tex, os.path.join(ASSETS, "textures", "item", "gun", name + ".png"))
-        for skin in SKINS:
-            save_png(skin_texture(tex, mats, skin, seed_of(name + skin)), os.path.join(ASSETS, "textures", "item", "gun", f"{name}_{skin}.png"))
+        for skin, image in skins.items():
+            save_png(image, os.path.join(ASSETS, "textures", "item", "gun", f"{name}_{skin}.png"))
         for part in PARTS:
             m = part_model_json(g.model, part, uvs, size, tex_id)
             m["credit"] = CREDIT
-            write_json(os.path.join(ASSETS, "models", "gun", name, part + ".json"), m)
+            write_model(os.path.join(ASSETS, "models", "gun", name, part + ".json"), m)
         bb = full_model_json(g.model, uvs, size, tex_id)
         bb["credit"] = CREDIT
-        write_json(os.path.join(BLOCKBENCH, name + ".json"), bb)
+        write_model(os.path.join(BLOCKBENCH, name + ".json"), bb)
         # Per-weapon animation set; visuals point at it.
         set_name, anim_json = anims.build(g)
         write_json(os.path.join(ASSETS, "animations", "gun", set_name + ".json"), anim_json)
         visuals = dict(g.visuals)
         visuals["animations"] = f"{NS}:{set_name}"
         write_json(os.path.join(ASSETS, "gun_visuals", name + ".json"), visuals)
-        icon = render_icon(g.model, tex, uvs, yaw=90, pitch=0)
+        # 64 px, so a 48 px long weapon keeps its details in the inventory; the gain offsets the dark side shading.
+        icon = render_icon(g.model, tex, uvs, size=64, yaw=90, pitch=0, gain=1.3)
         save_png(icon, os.path.join(ASSETS, "textures", "item", "icon", name + ".png"))
         write_json(os.path.join(ASSETS, "models", "item", "icon", name + ".json"),
                    {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/icon/{name}"}})
         write_json(os.path.join(ASSETS, "models", "item", name + ".json"),
                    {"parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": f"{NS}:item/icon/{name}"},
                     "display": gun_display(g)})
-        report.append(f"weapon {name}: {len(g.model.boxes)} elements, texture {size}x{size}, 5 skins, animation set")
+        report.append(f"weapon {name}: {len(g.model.boxes)} elements, texture {size[0]}x{size[1]}, 5 skins, animation set")
     return names
 
 
@@ -184,14 +205,14 @@ def gen_attachments(report):
     for fn in att_defs.ALL:
         a = fn()
         names.append(a.name)
-        tex, mats, uvs = build_texture(a.model, seed=seed_of(a.name))
-        size = tex.width
+        tex, data, uvs = finish.build_texture(a.model, seed=seed_of(a.name))
+        size = tex.size
         if a.slot != "skin":
             tex_id = f"{NS}:item/attachment/{a.name}"
             save_png(tex, os.path.join(ASSETS, "textures", "item", "attachment", a.name + ".png"))
             m = part_model_json(a.model, "body", uvs, size, tex_id)
             m["credit"] = CREDIT
-            write_json(os.path.join(ASSETS, "models", "attachment", a.name + ".json"), m)
+            write_model(os.path.join(ASSETS, "models", "attachment", a.name + ".json"), m)
         icon = render_icon(a.model, tex, uvs, **ICON_VIEW[a.slot])
         save_png(icon, os.path.join(ASSETS, "textures", "item", "icon", a.name + ".png"))
         write_json(os.path.join(ASSETS, "models", "item", a.name + ".json"),
@@ -221,7 +242,7 @@ def gen_blocks(report):
         a = fn()
         names.append(a.name)
         tex, mats, uvs = build_texture(a.model, seed=seed_of(a.name))
-        size = tex.width
+        size = tex.size
         tex_id = f"{NS}:block/{a.name}"
         save_png(tex, os.path.join(ASSETS, "textures", "block", a.name + ".png"))
         m = part_model_json(a.model, "body", uvs, size, tex_id)
@@ -248,7 +269,7 @@ def gen_art(report, hero_source):
     # Mod-list logo from a weapon hero render.
     from render_hero import hero
     g = hero_source()
-    tex, mats, uvs = build_texture(g.model, seed=seed_of(g.name))
+    tex, _, uvs = finish.build_texture(g.model, seed=seed_of(g.name))
     hero_img = hero(g.model, tex, uvs, size=(1200, 600), yaw=118, pitch=12)
     save_png(art.logo(hero_img), os.path.join(RES, "logo.png"))
     report.append(f"2D art: GUIs, HUD sprites, FX, {sum(len(v) for v in sets.values())} particle sprites, logo")

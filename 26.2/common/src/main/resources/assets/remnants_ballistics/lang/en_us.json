@@ -147,6 +147,7 @@
   "remnants_ballistics.configuration.breacher_12": "Breacher-12",
   "remnants_ballistics.configuration.breakGlass": "Break Glass",
   "remnants_ballistics.configuration.bulwark_762": "Bulwark-762",
+  "remnants_ballistics.configuration.cameraMotion": "Camera Motion",
   "remnants_ballistics.configuration.cameraShake": "Camera Shake",
   "remnants_ballistics.configuration.combat": "Combat",
   "remnants_ballistics.configuration.controls": "Controls",

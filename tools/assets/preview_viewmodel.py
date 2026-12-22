@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import guns as gun_defs  # noqa: E402
 from raster import Camera, Renderer, box_quads, model_quads, rotation_matrix  # noqa: E402
-from voxel import build_texture  # noqa: E402
+from finish import build_texture  # noqa: E402
 
 RIGHT_SHOULDER = np.array([0.42, -0.72, 0.18])
 LEFT_SHOULDER = np.array([-0.36, -0.74, 0.12])

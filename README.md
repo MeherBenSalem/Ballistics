@@ -17,7 +17,7 @@ A firearms mod for Minecraft built for multiplayer: sixteen hand-modelled weapon
   - Weapon sway and bob, fire-mode switching, tactical and empty reloads, single-round loading, pump and bolt cycling, and a charged railgun.
 - **Gunsmithing:** a Gunsmith Workbench with optic, muzzle, underbarrel, magazine, stock and skin slots. A live stat preview shows every attachment's trade-offs before you commit. See [docs/ATTACHMENTS.md](docs/ATTACHMENTS.md).
 - **Presentation:**
-  - Voxel weapons built from up to 118 elements each, with crisp 32×32 icons.
+  - Voxel weapons built from up to 336 elements each, with bevelled shapes, baked contact shadows, worn edges and 64×64 icons.
   - First-person viewmodels with per-weapon keyframed animations: equip, idle, inspect, fire, reloads, pump and bolt cycling, charge.
   - Animated muzzle flashes, tracers, per-material impacts, bullet holes, ejected brass and shells, hit markers.
   - 59 sound events: real-recording style gunshots and handling sounds made with [ElevenLabs](https://elevenlabs.io), synthesized impacts, UI and energy weapons.
@@ -37,19 +37,19 @@ These are the only supported targets (the NightBeam convention): 8 jars per rele
 
 | Minecraft | Forge / NeoForge jar | Fabric jar |
 | --- | --- | --- |
-| 1.20.1 | Forge 47.1+ (built against 47.4.28) | Loader 0.16.14+, Fabric API, Forge Config API Port 8.0.3+ |
-| 1.21.1 | NeoForge 21.1.264+ | Loader 0.16.14+, Fabric API, Forge Config API Port 21.1.6+ |
-| 26.2 | NeoForge 26.2.0.93+ | Loader 0.19.5+, Fabric API, Forge Config API Port 26.2.1+ |
-| 26.3 | NeoForge 26.3.0.99+ | Loader 0.19.5+, Fabric API, Forge Config API Port 26.3.1+ |
+| 1.20.1 | Forge 47.1+ (built against 47.4.28) | Loader 0.20.1+, Fabric API, Forge Config API Port 8.0.3+ |
+| 1.21.1 | NeoForge 21.1.268+ | Loader 0.20.1+, Fabric API, Forge Config API Port 21.1.6+ |
+| 26.2 | NeoForge 26.2.0.93+ | Loader 0.20.1+, Fabric API, Forge Config API Port 26.2.1+ |
+| 26.3 | NeoForge 26.3.0.99+ | Loader 0.20.1+, Fabric API, Forge Config API Port 26.3.1+ |
 
-Jar names are `remnants_ballistics-<loader>-<minecraft>-<version>.jar`; match both the Minecraft version and the loader. Each version folder is an independent Gradle project with `common`, `fabric` and `neoforge` subprojects (`forge` instead of `neoforge` on 1.20.1), like the other NightBeam mods: gameplay, rendering, assets and data live in `common`, and each loader project only adds its entry points, registration, networking and event hooks. The release version is `0.7.0` (`version=` in each workspace's `gradle.properties`; `./gradlew syncVersion -PmodVersion=x.y.z` sets all of them). See [the release notes](patchnotes/0.7.0.md).
+Jar names are `remnants_ballistics-<loader>-<minecraft>-<version>.jar`; match both the Minecraft version and the loader. Each version folder is an independent Gradle project with `common`, `fabric` and `neoforge` subprojects (`forge` instead of `neoforge` on 1.20.1), like the other NightBeam mods: gameplay, rendering, assets and data live in `common`, and each loader project only adds its entry points, registration, networking and event hooks. The release version is `0.8.0` (`version=` in each workspace's `gradle.properties`; `./gradlew syncVersion -PmodVersion=x.y.z` sets all of them). See [the release notes](patchnotes/0.8.0.md).
 
 ## Requirements
 
 - JDK 21 to build `1.20.1/` and `1.21.1/` (`1.20.1/` compiles for, and runs the game on, Java 17, which Gradle provisions if it is not installed), JDK 25 to build `26.2/` and `26.3/`
 - Minecraft 1.20.1, 1.21.1, 26.2 or 26.3 with either:
-  - **Forge** 47.1+ on 1.20.1, or **NeoForge** (21.1.264+ on 1.21.1, 26.2.0.93+ on 26.2, 26.3.0.99+ on 26.3); no other mods required, or
-  - **Fabric** Loader (0.16.14+ on 1.20.1 and 1.21.1, 0.19.5+ on 26.x) with [Fabric API](https://modrinth.com/mod/fabric-api) and [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) (8.0.3+ on 1.20.1, 21.1.6+, 26.2.1+ or 26.3.1+). [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the config screen (1.21.1 and 26.x; on 1.20.1 the configs are edited as TOML files).
+  - **Forge** 47.1+ on 1.20.1, or **NeoForge** (21.1.268+ on 1.21.1, 26.2.0.93+ on 26.2, 26.3.0.99+ on 26.3); no other mods required, or
+  - **Fabric** Loader 0.20.1+ with [Fabric API](https://modrinth.com/mod/fabric-api) and [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) (8.0.3+ on 1.20.1, 21.1.6+, 26.2.1+ or 26.3.1+). [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the config screen (1.21.1 and 26.x; on 1.20.1 the configs are edited as TOML files).
 - Install on **both the server and every client**.
 
 ## Build

@@ -37,6 +37,7 @@ Runs on **Fabric** and **Forge** for **Minecraft 1.20.1**, and on **Fabric** and
 
 ![Aim down real sights](https://raw.githubusercontent.com/MeherBenSalem/Ballistics/main/marketing/images/card-handling.png)
 
+- **Detailed models:** every weapon has a bevelled voxel model with round barrels, worn edges, engraved names and its own details, from cartridges on the machine gun belts to shells in the shotgun magazine.
 - **Sights that work:** aiming lines the weapon's sights up exactly with the centre of the screen. Reflex and holographic sights show their reticle; 4× and 8× scopes switch to a full scope view with zoom-scaled sensitivity.
 - **Accuracy:** hip fire is looser than aiming, and moving, jumping and sustained fire widen the spread, while crouching tightens it. Recoil climbs and recovers.
 - **Animations:** every weapon has its own equip, idle, inspect, fire and reload animations, with hands that reach that weapon's own magazine, charging handle, pump or bolt.
@@ -108,13 +109,13 @@ Three config files, all editable in game from the mod list:
 | Minecraft | Loader | Java | Also install |
 | --- | --- | --- | --- |
 | 1.20.1 | Forge 47.1+ | 17+ | Nothing |
-| 1.20.1 | Fabric Loader 0.16.14+ | 17+ | Fabric API, Forge Config API Port 8.0.3+ |
-| 1.21.1 | NeoForge 21.1.264+ | 21+ | Nothing |
-| 1.21.1 | Fabric Loader 0.16.14+ | 21+ | Fabric API, Forge Config API Port 21.1.6+ |
+| 1.20.1 | Fabric Loader 0.20.1+ | 17+ | Fabric API, Forge Config API Port 8.0.3+ |
+| 1.21.1 | NeoForge 21.1.268+ | 21+ | Nothing |
+| 1.21.1 | Fabric Loader 0.20.1+ | 21+ | Fabric API, Forge Config API Port 21.1.6+ |
 | 26.2 | NeoForge 26.2.0.93+ | 25+ | Nothing |
-| 26.2 | Fabric Loader 0.19.5+ | 25+ | Fabric API, Forge Config API Port 26.2.1+ |
+| 26.2 | Fabric Loader 0.20.1+ | 25+ | Fabric API, Forge Config API Port 26.2.1+ |
 | 26.3 | NeoForge 26.3.0.99+ | 25+ | Nothing |
-| 26.3 | Fabric Loader 0.19.5+ | 25+ | Fabric API, Forge Config API Port 26.3.1+ |
+| 26.3 | Fabric Loader 0.20.1+ | 25+ | Fabric API, Forge Config API Port 26.3.1+ |
 
 - Download the file for **your Minecraft version and loader**. Its name says both: `remnants_ballistics-<loader>-<minecraft>-<version>.jar`.
 - Install Remnants: Ballistics on **both the server and every client**, at the same version and with the same loader.

@@ -47,14 +47,14 @@
 - Compatibility rules per weapon class: for example, no muzzle brake on pistols and no scopes on SMGs. Unsupported slots are greyed out.
 - A live stat panel shows the rotating 3D weapon with its attachments, every stat bar and the change each attachment makes.
 - Attachments are stored on the weapon item itself, so they travel with it, survive restarts, show in tooltips and render on the weapon in first person, third person, on the ground and in item frames.
-- Skins recolour the whole weapon (desert and arctic camo, crimson, gilded, void).
+- Skins recolour the whole weapon (desert and arctic camo, crimson, gilded, void). Patterns run across the weapon from part to part.
 
 ## Visuals and animation
 
-- Voxel weapon models of 48 to 118 elements, with hand-painted-style textures at 2 texels per pixel (edge highlights, stippling, M-LOK slots, wood grain, engraving).
+- Voxel weapon models of 100 to 336 elements: bevelled receivers, round barrels and scopes, raked grips, open stocks and visible cartridges. Textures are painted at 4 texels per pixel with baked contact shadows, worn edges, brushed steel, chequering, stippling, M-LOK slots, wood figure and engraved names.
 - Per-weapon keyframed animations: idle, equip, inspect, fire, last-round fire, tactical and empty reloads, single-round start/insert/end, pump and bolt cycling, railgun charge. Hands reach the weapon's own magazine, charging handle, pump or bolt.
 - Separate first- and third-person presentation: a full viewmodel with arms in first person; animated actions and magazines plus a two-handed aiming pose in third person.
-- Crisp 32×32 inventory icons for every weapon, attachment, ammunition type and material.
+- Crisp inventory icons for every weapon (64×64), attachment, ammunition type and material (32×32).
 
 ## UI
 
