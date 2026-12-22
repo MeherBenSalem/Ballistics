@@ -174,7 +174,7 @@ def arx_16():
     folding_front_sight(g, "sights", rail_top, -7.4)
     long_gun(g, pivot, sight=[8, rear_center, 12.6], muzzle=[8, 9.4, -15.9], left_hand=[8, 6.4, -4.0],
              mounts={"optic": [8, rail_top, 9.5], "muzzle": [8, 9.4, -14.3], "underbarrel": [8, 6.3, -4.5],
-                     "stock": [8, 9.4, 18.0], "magazine": [8, 4.2, 6.6]},
+                     "stock": [8, 9.4, 14.4], "magazine": [8, 4.2, 6.6]},
              pivots={"action": [8, 10.8, 15.0], "magazine": [8, 4.2, 6.6]}, eject=[9.7, 9.4, 8.8])
     return g
 
