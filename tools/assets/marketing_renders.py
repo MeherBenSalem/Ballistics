@@ -270,7 +270,7 @@ def main():
         if a.slot == "skin":
             continue
         tex, mats, uvs = build_texture(a.model, seed=seed_of(a.name))
-        img = supersampled(lambda s: hero(a.model, tex, uvs, size=s, yaw=62, pitch=18, margin=0.62), (600, 600))
+        img = supersampled(lambda s: hero(a.model, tex, uvs, size=s, yaw=62, pitch=18, margin=1.1), (600, 600))
         crop_alpha(img).save(os.path.join(SRC, f"att-{a.name}.png"))
     shots = [("arx_16", 0.0, None), ("arx_16", 1.0, None), ("raven_ak", 1.0, None), ("ghostline_m24", 0.0, None),
              ("thunderpump", 0.0, None), ("r9_sidearm", 1.0, None), ("voidcaster", 0.0, None), ("eclipse_railgun", 0.0, None),
