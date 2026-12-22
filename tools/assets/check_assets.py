@@ -108,6 +108,22 @@ def check_model(rel):
     return m
 
 
+def check_elements(path):
+    """The limits the game's model parser enforces; one bad element makes it drop the whole model."""
+    rel = os.path.relpath(path, os.path.join(ASSETS, "models"))
+    for i, e in enumerate((load(path) or {}).get("elements") or []):
+        name = e.get("name", i)
+        if not 1 <= len(e.get("faces") or {}) <= 6:
+            problem(f"models/{rel}: element {name} has no faces")
+        if not all(-16 <= v <= 32 for v in e["from"] + e["to"]):
+            problem(f"models/{rel}: element {name} reaches outside -16..32")
+        if e.get("rotation", {}).get("angle", 0) not in (-45, -22.5, 0, 22.5, 45):
+            problem(f"models/{rel}: element {name} has an unsupported rotation")
+
+
+for model_file in sorted(glob.glob(os.path.join(ASSETS, "models", "**", "*.json"), recursive=True)):
+    check_elements(model_file)
+
 PARTS = re.search(r'PARTS = \{([^}]*)\}', java("client/render/GunModels.java")).group(1).replace('"', "").replace(" ", "").split(",")
 for w in weapons:
     for part in PARTS:
